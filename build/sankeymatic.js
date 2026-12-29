@@ -356,14 +356,13 @@ function dataURLToBlob(dataURL) {
 // Keep at most one blobURL in memory:
 glob.previousBlobURL = null;
 
-// downloadADataURL: given an object & a filename, send it to the user:
-function downloadADataURL(dataURL, fileName) {
+// downloadABlob: given a Blob & a filename, send it to the user:
+function downloadABlob(blob, fileName) {
   if (glob.previousBlobURL) {
     URL.revokeObjectURL(glob.previousBlobURL);
   }
 
-  const blob = dataURLToBlob(dataURL),
-    newBlobURL = URL.createObjectURL(blob),
+  const newBlobURL = URL.createObjectURL(blob),
     newA = document.createElement('a');
   glob.previousBlobURL = newBlobURL;
   newA.style.display = 'none';
@@ -377,6 +376,11 @@ function downloadADataURL(dataURL, fileName) {
   setTimeout(() => URL.revokeObjectURL(newBlobURL), 30000);
 }
 
+// downloadADataURL: given a data URL & a filename, send it to the user:
+function downloadADataURL(dataURL, fileName) {
+  downloadABlob(dataURLToBlob(dataURL), fileName);
+}
+
 glob.saveDiagramAsPNG = (scale) => {
   const [size, pngURL] = scaledPNG(scale);
   downloadADataURL(
@@ -387,10 +391,8 @@ glob.saveDiagramAsPNG = (scale) => {
 
 // downloadATextFile: given a string & a filename, send it to the user:
 function downloadATextFile(txt, name) {
-  const textBlob = new Blob([txt], { type: 'text/plain' }),
-    tempURL = URL.createObjectURL(textBlob);
-  downloadADataURL(tempURL, name);
-  URL.revokeObjectURL(tempURL);
+  const textBlob = new Blob([txt], { type: 'text/plain' });
+  downloadABlob(textBlob, name);
 }
 
 // saveDiagramAsSVG: take the current state of 'sankey_svg' and relay
